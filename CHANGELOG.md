@@ -1,5 +1,64 @@
 # 変更履歴
 
+## 2025-10-11 - 事業削除・復元機能の実装
+
+### ✨ 新機能
+
+#### 1. ソフトデリート機能
+**実装内容:**
+- Business テーブルに `status`, `deletedAt`, `deletedBy`, `version` フィールドを追加
+- BusinessStatus enum (ACTIVE/ARCHIVED) を追加
+- 楽観的ロック機能の実装
+
+**変更ファイル:**
+- `prisma/schema.prisma` - スキーマ更新
+- `prisma/migrations/20251011121540_add_business_soft_delete/` - マイグレーション
+
+#### 2. 事業削除機能
+**実装内容:**
+- 削除 API エンドポイント (`POST /api/business/[id]/archive`)
+- 削除確認ダイアログ（事業名入力による確認）
+- アクティブな事業が削除された場合の自動切り替え
+
+**変更ファイル:**
+- `app/api/business/[id]/archive/route.ts` - 削除 API
+- `components/delete-business-dialog.tsx` - 削除ダイアログ
+- `components/business-settings.tsx` - 削除ボタン統合
+
+#### 3. 事業復元機能
+**実装内容:**
+- 復元 API エンドポイント (`POST /api/business/[id]/restore`)
+- 削除済み事業一覧 API (`GET /api/business/archives`)
+- 削除済み事業管理 UI（設定ページに新規タブ追加）
+
+**変更ファイル:**
+- `app/api/business/[id]/restore/route.ts` - 復元 API
+- `app/api/business/archives/route.ts` - 削除済み事業一覧 API
+- `components/archived-businesses.tsx` - 削除済み事業コンポーネント
+- `app/settings/page.tsx` - 削除済み事業タブ追加
+
+#### 4. 既存コードの修正
+**実装内容:**
+- アクティブな事業のみを表示するようフィルタリング
+- Business API が version フィールドを返すよう修正
+- UserProfile.activeBusiness に `onDelete: SetNull` を追加
+
+**変更ファイル:**
+- `lib/business-context.ts` - ACTIVE 事業のみを取得
+- `app/api/business/route.ts` - version フィールド追加、ACTIVE フィルタ
+
+### 🔒 セキュリティ
+- 削除・復元操作は所有者のみ実行可能
+- 楽観的ロックによる同時編集競合の防止
+- 削除確認に事業名入力を要求
+
+### ✅ 検証結果
+- TypeScript コンパイルエラーなし
+- 開発サーバー正常起動
+- マイグレーション成功
+
+**作業実施日:** 2025年10月11日
+
 ## 2025-10-07 - 消費税計算ロジックの修正とバグフィックス
 
 ### 🔴 重大なバグ修正

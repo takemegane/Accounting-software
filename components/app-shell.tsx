@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { SafeUserButton } from "@/components/safe-clerk";
 
 const NAV_ITEMS = [
@@ -21,9 +21,23 @@ type AppShellProps = {
   children: ReactNode;
 };
 
+type BusinessSummary = {
+  id: string;
+  name: string;
+  role: string;
+  isActive: boolean;
+};
+
+type BusinessResponse = {
+  activeBusiness: { id: string; name: string; taxPreference: string };
+  businesses: BusinessSummary[];
+};
+
 export function AppShell({ title, description, actions, children }: AppShellProps) {
   const pathname = usePathname();
-  const { data: businessResponse } = useQuery<{ activeBusiness: { name: string; taxPreference: string } } | undefined>({
+  const queryClient = useQueryClient();
+
+  const { data: businessResponse } = useQuery<BusinessResponse | undefined>({
     queryKey: ["business"],
     queryFn: async () => {
       const response = await fetch("/api/business");
@@ -34,7 +48,27 @@ export function AppShell({ title, description, actions, children }: AppShellProp
     },
   });
 
+  const switchBusinessMutation = useMutation({
+    mutationFn: async (businessId: string) => {
+      const response = await fetch("/api/business", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ activeBusinessId: businessId }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message ?? "事業の切り替えに失敗しました");
+      }
+      return data;
+    },
+    onSuccess: () => {
+      // 事業切り替え時はページ全体を再読み込み
+      window.location.reload();
+    },
+  });
+
   const activeBusiness = businessResponse?.activeBusiness;
+  const businesses = businessResponse?.businesses ?? [];
   const taxPrefLabel = activeBusiness?.taxPreference === "TAX_EXCLUSIVE" ? "税抜経理" : "税込経理";
 
   return (
@@ -48,7 +82,7 @@ export function AppShell({ title, description, actions, children }: AppShellProp
     >
       <aside
         style={{
-          background: "linear-gradient(180deg, #1e3a8a 0%, #2563eb 100%)",
+          background: "#2563eb",
           color: "white",
           display: "flex",
           flexDirection: "column",
@@ -56,12 +90,37 @@ export function AppShell({ title, description, actions, children }: AppShellProp
         }}
       >
         <div style={{ marginBottom: "2rem" }}>
-          <Link href="/dashboard" style={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}>
+          <Link href="/dashboard" style={{ color: "white", fontSize: "1.25rem", fontWeight: 700, textDecoration: "none" }}>
             会計システム
           </Link>
-          <p style={{ fontSize: "0.85rem", color: "#e0e7ff", marginTop: "0.5rem" }}>
-            {activeBusiness?.name ?? "Demo Business"}
-          </p>
+          <div style={{ marginTop: "1rem" }}>
+            <label style={{ fontSize: "0.75rem", color: "#e0e7ff", display: "block", marginBottom: "0.5rem" }}>
+              事業
+            </label>
+            <select
+              value={activeBusiness?.id ?? ""}
+              onChange={(e) => switchBusinessMutation.mutate(e.target.value)}
+              disabled={switchBusinessMutation.isPending}
+              style={{
+                width: "100%",
+                padding: "0.75rem",
+                fontSize: "1rem",
+                fontWeight: 600,
+                color: "#1e3a8a",
+                backgroundColor: "white",
+                border: "2px solid rgba(255, 255, 255, 0.3)",
+                borderRadius: "0.5rem",
+                cursor: "pointer",
+                outline: "none",
+              }}
+            >
+              {businesses.map((business) => (
+                <option key={business.id} value={business.id}>
+                  {business.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <nav style={{ display: "grid", gap: "0.5rem" }}>
           {NAV_ITEMS.map((item) => {

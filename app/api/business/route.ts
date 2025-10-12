@@ -6,7 +6,7 @@ import { getBusinessContext } from "@/lib/business-context";
 
 const TAX_PREF_VALUES = ["TAX_INCLUSIVE", "TAX_EXCLUSIVE"] as const;
 
-function serializeBusiness(business: { id: string; name: string; taxPreference: string; vatPayableAccountId: string | null; vatReceivableAccountId: string | null; fiscalYearStartMonth: number; createdAt: Date; updatedAt: Date; }) {
+function serializeBusiness(business: { id: string; name: string; taxPreference: string; vatPayableAccountId: string | null; vatReceivableAccountId: string | null; fiscalYearStartMonth: number; version: number; createdAt: Date; updatedAt: Date; }) {
   return {
     id: business.id,
     name: business.name,
@@ -14,6 +14,7 @@ function serializeBusiness(business: { id: string; name: string; taxPreference: 
     vatPayableAccountId: business.vatPayableAccountId,
     vatReceivableAccountId: business.vatReceivableAccountId,
     fiscalYearStartMonth: business.fiscalYearStartMonth,
+    version: business.version,
     createdAt: business.createdAt,
     updatedAt: business.updatedAt,
   };
@@ -23,7 +24,12 @@ export async function GET() {
   const { business, userProfile } = await getBusinessContext();
 
   const memberships = await prisma.businessMembership.findMany({
-    where: { userId: userProfile.id },
+    where: {
+      userId: userProfile.id,
+      business: {
+        status: 'ACTIVE'  // アクティブな事業のみ
+      }
+    },
     include: { business: true },
     orderBy: { createdAt: "asc" },
   });
@@ -93,7 +99,11 @@ export async function PATCH(request: Request) {
       where: {
         userId: userProfile.id,
         businessId: body.activeBusinessId,
+        business: {
+          status: 'ACTIVE'  // アクティブな事業のみ切り替え可能
+        }
       },
+      include: { business: true }
     });
     if (!membership) {
       return NextResponse.json({ message: "アクセス権のない事業です" }, { status: 403 });

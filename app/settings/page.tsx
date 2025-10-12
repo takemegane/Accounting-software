@@ -7,19 +7,21 @@ import { AccountBalanceForm } from "@/components/account-balance-form";
 import { AccountManager } from "@/components/account-manager";
 import { ClosingPeriodManager } from "@/components/closing-period-manager";
 import { TaxCategoryManager } from "@/components/tax-category-manager";
+import { ArchivedBusinesses } from "@/components/archived-businesses";
 
-type Tab = "basic" | "accounts" | "tax" | "closing" | "balance";
+type Tab = "basic" | "accounts" | "tax" | "closing" | "balance" | "archived";
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: "basic", label: "基本設定" },
   { id: "accounts", label: "勘定科目" },
   { id: "tax", label: "税区分" },
   { id: "closing", label: "月次締め" },
   { id: "balance", label: "期首残高" },
+  { id: "basic", label: "基本設定" },
+  { id: "archived", label: "削除済み事業" },
 ];
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("basic");
+  const [activeTab, setActiveTab] = useState<Tab>("accounts");
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -72,6 +74,27 @@ export default function SettingsPage() {
               </p>
             </div>
             <AccountBalanceForm />
+          </section>
+        );
+      case "archived":
+        return (
+          <section
+            style={{
+              background: "white",
+              borderRadius: "1rem",
+              padding: "1.5rem",
+              boxShadow: "0 10px 40px rgba(15, 23, 42, 0.06)",
+              display: "grid",
+              gap: "1.5rem",
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: "1.25rem", margin: 0, marginBottom: "0.5rem" }}>削除済み事業</h2>
+              <p style={{ margin: 0, color: "#64748b", fontSize: "0.95rem" }}>
+                削除した事業の一覧です。必要に応じて復元できます。
+              </p>
+            </div>
+            <ArchivedBusinesses />
           </section>
         );
       default:

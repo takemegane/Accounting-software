@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { DeleteBusinessDialog } from "@/components/delete-business-dialog";
 
 const TAX_PREF_OPTIONS = [
   { value: "TAX_INCLUSIVE", label: "税込経理" },
@@ -27,6 +28,7 @@ type Business = {
   vatPayableAccountId?: string | null;
   vatReceivableAccountId?: string | null;
   fiscalYearStartMonth: number;
+  version?: number;
 };
 
 type Account = {
@@ -39,6 +41,9 @@ type Account = {
 export function BusinessSettings() {
   const queryClient = useQueryClient();
   const [newBusinessName, setNewBusinessName] = useState("");
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteSuccessMessage, setDeleteSuccessMessage] = useState<string | null>(null);
+  const [importFile, setImportFile] = useState<File | null>(null);
 
   const businessQuery = useQuery<BusinessResponse>({
     queryKey: ["business"],
@@ -116,6 +121,60 @@ export function BusinessSettings() {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async ({ businessId, version }: { businessId: string; version: number }) => {
+      const response = await fetch(`/api/business/${businessId}/archive`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ version }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "事業の削除に失敗しました");
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      setShowDeleteDialog(false);
+      setDeleteSuccessMessage(data.message || "事業を削除しました");
+      queryClient.invalidateQueries({ queryKey: ["business"] });
+      queryClient.invalidateQueries({ queryKey: ["accounts"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["journal-entries"] });
+      queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
+      queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
+      queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
+    },
+    onError: (error: any) => {
+      if (error.message?.includes("再読み込み")) {
+        // バージョン不一致の場合は自動リロード
+        window.location.reload();
+      }
+    },
+  });
+
+  const importMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch("/api/business/import", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error ?? "事業のインポートに失敗しました");
+      }
+      return data;
+    },
+    onSuccess: () => {
+      setImportFile(null);
+      // インポート成功後はページをリロードして新しい事業に切り替え
+      window.location.reload();
+    },
+  });
+
   if (businessQuery.isLoading) {
     return <p>事業情報を読み込み中...</p>;
   }
@@ -127,12 +186,51 @@ export function BusinessSettings() {
   const activeBusiness = businessQuery.data.activeBusiness;
 
   return (
-    <form
-      style={{ display: "grid", gap: "1.5rem" }}
-      onSubmit={(event) => {
-        event.preventDefault();
-      }}
-    >
+    <>
+      {deleteSuccessMessage && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 9999,
+            padding: "1rem",
+            backgroundColor: "#dcfce7",
+            border: "1px solid #86efac",
+            borderBottom: "2px solid #86efac",
+            color: "#166534",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "1rem",
+            boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+          }}
+        >
+          <span style={{ fontWeight: 600 }}>{deleteSuccessMessage}</span>
+          <button
+            type="button"
+            onClick={() => setDeleteSuccessMessage(null)}
+            style={{
+              padding: "0.5rem 1rem",
+              borderRadius: "0.5rem",
+              background: "#16a34a",
+              color: "white",
+              border: "none",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            OK
+          </button>
+        </div>
+      )}
+      <form
+        style={{ display: "grid", gap: "1.5rem" }}
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
       <div style={{ display: "grid", gap: "0.75rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
@@ -298,6 +396,111 @@ export function BusinessSettings() {
         </p>
       )}
       {updateMutation.isSuccess && !updateMutation.isError && <p style={{ color: "#16a34a" }}>更新しました。</p>}
+
+      <div style={{ display: "grid", gap: "0.75rem", marginTop: "2rem", paddingTop: "2rem", borderTop: "1px solid #e2e8f0" }}>
+        <h2 style={{ fontSize: "1.25rem", margin: 0 }}>データのバックアップ</h2>
+        <p style={{ margin: 0, color: "#64748b" }}>事業データをJSON形式でエクスポート・インポートできます。削除前のバックアップや他の環境へのデータ移行に使用できます。</p>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", flexWrap: "wrap" }}>
+          <a
+            href={`/api/business/${activeBusiness.id}/export`}
+            download
+            style={{
+              display: "inline-block",
+              padding: "0.5rem 1rem",
+              borderRadius: "0.5rem",
+              background: "#2563eb",
+              color: "white",
+              border: "none",
+              fontWeight: 600,
+              cursor: "pointer",
+              textDecoration: "none",
+            }}
+          >
+            データをエクスポート
+          </a>
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <label
+              htmlFor="import-file-input"
+              style={{
+                display: "inline-block",
+                padding: "0.5rem 1rem",
+                borderRadius: "0.5rem",
+                background: "#16a34a",
+                color: "white",
+                border: "none",
+                fontWeight: 600,
+                cursor: importMutation.isPending ? "not-allowed" : "pointer",
+                opacity: importMutation.isPending ? 0.5 : 1,
+              }}
+            >
+              データをインポート
+            </label>
+            <input
+              id="import-file-input"
+              type="file"
+              accept=".json"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setImportFile(file);
+                  importMutation.mutate(file);
+                }
+              }}
+              disabled={importMutation.isPending}
+              style={{ display: "none" }}
+            />
+            {importMutation.isPending && (
+              <span style={{ color: "#64748b", fontSize: "0.875rem" }}>
+                インポート中...
+              </span>
+            )}
+          </div>
+        </div>
+        {importMutation.isError && (
+          <p style={{ color: "#ef4444", margin: 0 }}>
+            {importMutation.error instanceof Error
+              ? importMutation.error.message
+              : "インポートに失敗しました"}
+          </p>
+        )}
+      </div>
+
+      <div style={{ display: "grid", gap: "0.75rem", marginTop: "2rem", paddingTop: "2rem", borderTop: "1px solid #e2e8f0" }}>
+        <h2 style={{ fontSize: "1.25rem", margin: 0, color: "#ef4444" }}>危険な操作</h2>
+        <p style={{ margin: 0, color: "#64748b" }}>事業を削除すると「削除済み事業」に移動します。後で復元できます。</p>
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowDeleteDialog(true)}
+            style={{
+              padding: "0.5rem 1rem",
+              borderRadius: "0.5rem",
+              background: "#ef4444",
+              color: "white",
+              border: "none",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            この事業を削除
+          </button>
+        </div>
+      </div>
+
+      {showDeleteDialog && (
+        <DeleteBusinessDialog
+          business={{
+            id: activeBusiness.id,
+            name: activeBusiness.name,
+            version: activeBusiness.version ?? 0,
+          }}
+          onConfirm={async (businessId, version) => {
+            await deleteMutation.mutateAsync({ businessId, version });
+          }}
+          onCancel={() => setShowDeleteDialog(false)}
+        />
+      )}
     </form>
+    </>
   );
 }

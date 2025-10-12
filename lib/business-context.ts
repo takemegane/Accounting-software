@@ -21,6 +21,11 @@ export async function getBusinessContext() {
     where: { clerkUserId: userId },
     include: {
       memberships: {
+        where: {
+          business: {
+            status: 'ACTIVE'  // アクティブな事業のみ
+          }
+        },
         include: { business: true },
       },
       activeBusiness: true,
@@ -50,6 +55,11 @@ export async function getBusinessContext() {
       where: { clerkUserId: userId },
       include: {
         memberships: {
+          where: {
+            business: {
+              status: 'ACTIVE'
+            }
+          },
           include: { business: true },
         },
         activeBusiness: true,
@@ -62,7 +72,9 @@ export async function getBusinessContext() {
   }
 
   let activeBusiness = userProfile.activeBusiness;
-  if (!activeBusiness) {
+
+  // アクティブな事業が削除済みの場合、または存在しない場合
+  if (!activeBusiness || activeBusiness.status !== 'ACTIVE') {
     const membership = userProfile.memberships[0];
     if (!membership) {
       const business = await prisma.business.create({
@@ -82,12 +94,17 @@ export async function getBusinessContext() {
         data: { activeBusinessId: business.id },
         include: {
           memberships: {
+            where: {
+              business: {
+                status: 'ACTIVE'
+              }
+            },
             include: { business: true },
           },
           activeBusiness: true,
         },
       });
-      activeBusiness = userProfile.activeBusiness;
+      activeBusiness = userProfile?.activeBusiness;
     } else {
       activeBusiness = membership.business;
       await prisma.userProfile.update({

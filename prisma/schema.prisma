@@ -16,6 +16,13 @@ model Business {
   fiscalYearStartMonth Int             @default(1)
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
+
+  // ソフトデリート関連
+  status              BusinessStatus  @default(ACTIVE)
+  deletedAt           DateTime?
+  deletedBy           String?
+  version             Int             @default(0)
+
   accounts            Account[]
   journalEntries      JournalEntry[]
   accountBalances     AccountBalance[]
@@ -23,6 +30,8 @@ model Business {
   memberships         BusinessMembership[]
   activeUsers         UserProfile[]   @relation("ActiveBusiness")
   closingPeriods      ClosingPeriod[]
+
+  @@index([status])
 }
 
 model Account {
@@ -111,7 +120,7 @@ model UserProfile {
   id                String               @id @default(cuid())
   clerkUserId       String               @unique
   activeBusinessId  String?
-  activeBusiness    Business?            @relation("ActiveBusiness", fields: [activeBusinessId], references: [id])
+  activeBusiness    Business?            @relation("ActiveBusiness", fields: [activeBusinessId], references: [id], onDelete: SetNull)
   memberships       BusinessMembership[]
   journalEntriesLocked JournalEntry[]    @relation("JournalEntry_lockedBy")
   closingPeriodsClosed ClosingPeriod[]   @relation("ClosingPeriod_closedBy")
@@ -166,4 +175,9 @@ model ClosingPeriod {
   reopenedBy   UserProfile? @relation("ClosingPeriod_reopenedBy", fields: [reopenedById], references: [id])
 
   @@index([businessId, periodType, startDate, endDate])
+}
+
+enum BusinessStatus {
+  ACTIVE
+  ARCHIVED
 }
