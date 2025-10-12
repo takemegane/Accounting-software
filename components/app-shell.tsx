@@ -61,7 +61,12 @@ export function AppShell({ title, description, actions, children }: AppShellProp
       }
       return data;
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Service Workerのキャッシュを全て削除
+      if ('caches' in window) {
+        const cacheNames = await caches.keys();
+        await Promise.all(cacheNames.map(name => caches.delete(name)));
+      }
       // ページ全体をリロードして確実に切り替える
       window.location.reload();
     },

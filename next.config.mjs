@@ -1,5 +1,5 @@
 import withPWA from "next-pwa";
-import runtimeCaching from "next-pwa/cache.js";
+import runtimeCaching from "./pwa-cache-config.js";
 
 const isDev = process.env.NODE_ENV === "development";
 
