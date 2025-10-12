@@ -10,6 +10,8 @@ type PeriodTotals = {
 
 export async function GET() {
   const { business } = await getBusinessContext();
+  // デバッグ用ログ
+  console.log('[DEBUG] Dashboard API - Business ID:', business.id, 'Name:', business.name);
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
@@ -104,6 +106,7 @@ export async function GET() {
       },
     },
   });
+  console.log('[DEBUG] Recent entries count:', recentEntriesCount);
 
   return NextResponse.json({
     period: `${now.getFullYear()}年${now.getMonth() + 1}月`,
