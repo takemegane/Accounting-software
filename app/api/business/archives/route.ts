@@ -6,11 +6,6 @@ export async function GET() {
   try {
     const { userProfile } = await getBusinessContext();
 
-    console.log("[Archives API] User profile:", {
-      id: userProfile.id,
-      clerkUserId: userProfile.clerkUserId,
-    });
-
     // 削除済みの事業を取得
     const archivedMemberships = await prisma.businessMembership.findMany({
       where: {
@@ -29,13 +24,6 @@ export async function GET() {
       },
     });
 
-    console.log("[Archives API] Found archived memberships:", archivedMemberships.length);
-    console.log("[Archives API] Details:", archivedMemberships.map(m => ({
-      businessName: m.business.name,
-      status: m.business.status,
-      deletedAt: m.business.deletedAt,
-    })));
-
     const archivedBusinesses = archivedMemberships.map((membership) => ({
       id: membership.business.id,
       name: membership.business.name,
@@ -44,8 +32,6 @@ export async function GET() {
       deletedBy: membership.business.deletedBy,
       version: membership.business.version,
     }));
-
-    console.log("[Archives API] Returning:", archivedBusinesses);
 
     return NextResponse.json(archivedBusinesses);
   } catch (error: any) {

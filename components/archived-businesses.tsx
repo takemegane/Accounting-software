@@ -48,8 +48,13 @@ export function ArchivedBusinesses() {
     },
     onSuccess: (data) => {
       setRestoreSuccessMessage(data.message || "事業を復元しました");
+      // キャッシュを無効化してからページをリロード
       queryClient.invalidateQueries({ queryKey: ["business"] });
       queryClient.invalidateQueries({ queryKey: ["business", "archives"] });
+      // 復元後は必ずページをリロードして最新状態を反映
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500); // 成功メッセージを1.5秒表示してからリロード
     },
     onError: (error: any) => {
       if (error.message?.includes("再読み込み")) {
