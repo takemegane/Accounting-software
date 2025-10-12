@@ -62,10 +62,8 @@ export function AppShell({ title, description, actions, children }: AppShellProp
       return data;
     },
     onSuccess: () => {
-      // 事業切り替え時は全てのクエリを無効化して再取得
-      queryClient.invalidateQueries();
-      // ビジネス情報も再取得
-      queryClient.refetchQueries({ queryKey: ["business"] });
+      // 事業切り替え時は全てのクエリをクリアして強制再取得
+      queryClient.clear();
     },
   });
 
