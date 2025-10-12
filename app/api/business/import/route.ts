@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getBusinessContext } from "@/lib/business-context";
+import { generateUniqueSlug } from "@/lib/slug";
 
 type ImportData = {
   version: string;
@@ -100,11 +101,15 @@ export async function POST(request: Request) {
     }
 
     // 4. トランザクション内でインポート実行
+    const businessName = importData.business.name + " (インポート)";
+    const slug = await generateUniqueSlug(businessName);
+
     const result = await prisma.$transaction(async (tx) => {
       // 4-1. 新規事業を作成
       const business = await tx.business.create({
         data: {
-          name: importData.business.name + " (インポート)",
+          name: businessName,
+          slug: slug,
           taxPreference: importData.business.taxPreference,
           fiscalYearStartMonth: importData.business.fiscalYearStartMonth,
         },

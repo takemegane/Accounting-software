@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureBusinessSeed } from "@/lib/seed";
 import { getBusinessContext } from "@/lib/business-context";
+import { generateUniqueSlug } from "@/lib/slug";
 
 const TAX_PREF_VALUES = ["TAX_INCLUSIVE", "TAX_EXCLUSIVE"] as const;
 
@@ -54,9 +55,12 @@ export async function POST(request: Request) {
     ? body.fiscalYearStartMonth
     : 1;
 
+  const slug = await generateUniqueSlug(name);
+
   const business = await prisma.business.create({
     data: {
       name,
+      slug,
       fiscalYearStartMonth,
     },
   });

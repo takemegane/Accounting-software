@@ -10,6 +10,8 @@ datasource db {
 model Business {
   id                  String          @id @default(cuid())
   name                String
+  slug                String          @unique
+  description         String?
   taxPreference       String          @default("TAX_INCLUSIVE")
   vatPayableAccountId String?
   vatReceivableAccountId String?
@@ -30,8 +32,10 @@ model Business {
   memberships         BusinessMembership[]
   activeUsers         UserProfile[]   @relation("ActiveBusiness")
   closingPeriods      ClosingPeriod[]
+  invitations         BusinessInvitation[]
 
   @@index([status])
+  @@index([slug])
 }
 
 model Account {
@@ -125,6 +129,7 @@ model UserProfile {
   journalEntriesLocked JournalEntry[]    @relation("JournalEntry_lockedBy")
   closingPeriodsClosed ClosingPeriod[]   @relation("ClosingPeriod_closedBy")
   closingPeriodsReopened ClosingPeriod[] @relation("ClosingPeriod_reopenedBy")
+  invitationsCreated BusinessInvitation[] @relation("InvitationCreator")
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
 }
@@ -177,7 +182,33 @@ model ClosingPeriod {
   @@index([businessId, periodType, startDate, endDate])
 }
 
+model BusinessInvitation {
+  id          String           @id @default(cuid())
+  business    Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  businessId  String
+  email       String
+  role        String           @default("member")
+  token       String           @unique
+  status      InvitationStatus @default(PENDING)
+  expiresAt   DateTime
+  createdBy   UserProfile      @relation("InvitationCreator", fields: [createdById], references: [id])
+  createdById String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([businessId])
+  @@index([token])
+  @@index([email])
+}
+
 enum BusinessStatus {
   ACTIVE
   ARCHIVED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
 }

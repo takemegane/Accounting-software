@@ -8,7 +8,6 @@ import { AccountManager } from "@/components/account-manager";
 import { ClosingPeriodManager } from "@/components/closing-period-manager";
 import { TaxCategoryManager } from "@/components/tax-category-manager";
 import { ArchivedBusinesses } from "@/components/archived-businesses";
-
 type Tab = "basic" | "accounts" | "tax" | "closing" | "balance" | "archived";
 
 const tabs: { id: Tab; label: string }[] = [

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useBusinessContext } from "./business-provider";
 
 type DashboardSummary = {
   period: string;
@@ -19,8 +20,10 @@ type DashboardSummary = {
 const currency = (value: number) => `${value.toLocaleString()} 円`;
 
 export function DashboardKPI() {
+  const { businessId } = useBusinessContext();
+
   const { data, isLoading, isError } = useQuery<DashboardSummary>({
-    queryKey: ["dashboard-summary"],
+    queryKey: ["dashboard-summary", businessId],
     queryFn: async () => {
       const response = await fetch("/api/dashboard/summary");
       if (!response.ok) {
@@ -28,6 +31,7 @@ export function DashboardKPI() {
       }
       return response.json();
     },
+    enabled: !!businessId,
   });
 
   if (isLoading) {

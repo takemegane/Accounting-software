@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useBusinessContext } from "./business-provider";
 
 type TrialBalanceResponse = {
   period: string;
@@ -20,9 +21,12 @@ async function fetchTrialBalance(): Promise<TrialBalanceResponse> {
 }
 
 export function CurrentPeriodSummary() {
+  const { businessId } = useBusinessContext();
+
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["trial-balance"],
+    queryKey: ["trial-balance", businessId],
     queryFn: fetchTrialBalance,
+    enabled: !!businessId,
   });
 
   if (isLoading) {

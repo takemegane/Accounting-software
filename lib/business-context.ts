@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 
 import { prisma } from "@/lib/prisma";
 import { ensureBusinessSeed } from "@/lib/seed";
+import { generateUniqueSlug } from "@/lib/slug";
 
 export async function getBusinessContext() {
   const hasClerk = Boolean(process.env.CLERK_SECRET_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
@@ -33,9 +34,11 @@ export async function getBusinessContext() {
   });
 
   if (!userProfile) {
+    const slug = await generateUniqueSlug("Demo Business");
     const business = await prisma.business.create({
       data: {
         name: "Demo Business",
+        slug: slug,
       },
     });
     const createdUser = await prisma.userProfile.create({
@@ -77,9 +80,11 @@ export async function getBusinessContext() {
   if (!activeBusiness || activeBusiness.status !== 'ACTIVE') {
     const membership = userProfile.memberships[0];
     if (!membership) {
+      const slug = await generateUniqueSlug("Demo Business");
       const business = await prisma.business.create({
         data: {
           name: "Demo Business",
+          slug: slug,
         },
       });
       await prisma.businessMembership.create({

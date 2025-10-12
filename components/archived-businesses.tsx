@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useBusinessContext } from "./business-provider";
 
 type ArchivedBusiness = {
   id: string;
@@ -14,10 +15,11 @@ type ArchivedBusiness = {
 
 export function ArchivedBusinesses() {
   const queryClient = useQueryClient();
+  const { businessId } = useBusinessContext();
   const [restoreSuccessMessage, setRestoreSuccessMessage] = useState<string | null>(null);
 
   const archivedQuery = useQuery<ArchivedBusiness[]>({
-    queryKey: ["business", "archives"],
+    queryKey: ["business", "archives", businessId],
     queryFn: async () => {
       const response = await fetch("/api/business/archives");
       if (!response.ok) {
@@ -25,6 +27,7 @@ export function ArchivedBusinesses() {
       }
       return response.json();
     },
+    enabled: !!businessId,
   });
 
   const restoreMutation = useMutation({
@@ -48,13 +51,16 @@ export function ArchivedBusinesses() {
     },
     onSuccess: (data) => {
       setRestoreSuccessMessage(data.message || "事業を復元しました");
-      // キャッシュを無効化してからページをリロード
-      queryClient.invalidateQueries({ queryKey: ["business"] });
-      queryClient.invalidateQueries({ queryKey: ["business", "archives"] });
-      // 復元後は必ずページをリロードして最新状態を反映
+      // すべてのキャッシュを無効化
+      queryClient.invalidateQueries();
+      // アーカイブリストと事業リストを強制的に再取得
+      queryClient.refetchQueries({ queryKey: ["business"] });
+      queryClient.refetchQueries({ queryKey: ["business", "archives"] });
+
+      // 成功メッセージを表示後、リロード
       setTimeout(() => {
         window.location.reload();
-      }, 1500); // 成功メッセージを1.5秒表示してからリロード
+      }, 1500);
     },
     onError: (error: any) => {
       if (error.message?.includes("再読み込み")) {

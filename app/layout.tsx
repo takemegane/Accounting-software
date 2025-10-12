@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SafeClerkProvider } from "@/components/safe-clerk";
 import "./globals.css";
 import { ReactQueryProvider } from "@/components/react-query-provider";
+import { BusinessProvider } from "@/components/business-provider";
 
 export const metadata: Metadata = {
   title: "シンプル会計",
@@ -21,7 +22,9 @@ export default function RootLayout({
     >
       <html lang="ja">
         <body>
-          <ReactQueryProvider>{children}</ReactQueryProvider>
+          <ReactQueryProvider>
+            <BusinessProvider>{children}</BusinessProvider>
+          </ReactQueryProvider>
         </body>
       </html>
     </SafeClerkProvider>
