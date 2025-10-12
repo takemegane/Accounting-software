@@ -62,8 +62,8 @@ export function AppShell({ title, description, actions, children }: AppShellProp
       return data;
     },
     onSuccess: () => {
-      // 事業切り替え時は全てのクエリをクリアして強制再取得
-      queryClient.clear();
+      // ページ全体をリロードして確実に切り替える
+      window.location.reload();
     },
   });
 
