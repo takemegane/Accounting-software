@@ -39,7 +39,7 @@ export function IncomeStatementReport() {
   const defaultPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const [period, setPeriod] = useState(defaultPeriod);
 
-  const query = useQuery<IncomeStatementResponse>({
+  const { data, isLoading, isError } = useQuery<IncomeStatementResponse>({
     queryKey: ["income-statement-report", period],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -52,41 +52,43 @@ export function IncomeStatementReport() {
     },
   });
 
+  const rows = data?.rows ?? [];
+
   // 勘定科目コードの範囲で分類
   // 401-499: 売上高
-  const salesRows = query.data?.rows.filter((row) =>
+  const salesRows = rows.filter((row) =>
     row.type === "REVENUE" && parseInt(row.code) >= 401 && parseInt(row.code) < 500
-  ) ?? [];
+  );
 
   // 501-505: 売上原価
-  const costOfSalesRows = query.data?.rows.filter((row) =>
+  const costOfSalesRows = rows.filter((row) =>
     row.type === "EXPENSE" && parseInt(row.code) >= 501 && parseInt(row.code) <= 505
-  ) ?? [];
+  );
 
   // 506-599: 販売費及び一般管理費
-  const sgaRows = query.data?.rows.filter((row) =>
+  const sgaRows = rows.filter((row) =>
     row.type === "EXPENSE" && parseInt(row.code) >= 506 && parseInt(row.code) < 600
-  ) ?? [];
+  );
 
   // 601-699: 営業外収益
-  const nonOperatingIncomeRows = query.data?.rows.filter((row) =>
+  const nonOperatingIncomeRows = rows.filter((row) =>
     row.type === "REVENUE" && parseInt(row.code) >= 601 && parseInt(row.code) < 700
-  ) ?? [];
+  );
 
   // 701-799: 営業外費用
-  const nonOperatingExpenseRows = query.data?.rows.filter((row) =>
+  const nonOperatingExpenseRows = rows.filter((row) =>
     row.type === "EXPENSE" && parseInt(row.code) >= 701 && parseInt(row.code) < 800
-  ) ?? [];
+  );
 
   // 801-899: 特別利益
-  const extraordinaryIncomeRows = query.data?.rows.filter((row) =>
+  const extraordinaryIncomeRows = rows.filter((row) =>
     row.type === "REVENUE" && parseInt(row.code) >= 801 && parseInt(row.code) < 900
-  ) ?? [];
+  );
 
   // 901-999: 特別損失
-  const extraordinaryLossRows = query.data?.rows.filter((row) =>
+  const extraordinaryLossRows = rows.filter((row) =>
     row.type === "EXPENSE" && parseInt(row.code) >= 901 && parseInt(row.code) < 1000
-  ) ?? [];
+  );
 
   // 計算
   const salesTotal = salesRows.reduce((sum, row) => sum + row.current, 0);
@@ -153,21 +155,6 @@ export function IncomeStatementReport() {
               }}
             />
           </label>
-          <button
-            onClick={() => query.refetch()}
-            disabled={query.isFetching}
-            style={{
-              padding: "0.55rem 1.1rem",
-              borderRadius: "0.65rem",
-              border: "1px solid #2563eb",
-              backgroundColor: query.isFetching ? "#9ca3af" : "#2563eb",
-              color: "white",
-              fontWeight: 600,
-              cursor: query.isFetching ? "not-allowed" : "pointer",
-            }}
-          >
-            {query.isFetching ? "更新中..." : "🔄 最新データに更新"}
-          </button>
           <a
             href={`/api/reports/income-statement/pdf?period=${period}`}
             style={{
@@ -183,10 +170,10 @@ export function IncomeStatementReport() {
         </div>
       </div>
 
-      {query.isLoading && <p>集計中...</p>}
-      {query.isError && <p style={{ color: "#ef4444" }}>損益計算書の取得に失敗しました。</p>}
+      {isLoading && <p>集計中...</p>}
+      {isError && <p style={{ color: "#ef4444" }}>損益計算書の取得に失敗しました。</p>}
 
-      {query.data && (
+      {data && (
         <div style={{ overflowX: "auto" }}>
           <table
             style={{

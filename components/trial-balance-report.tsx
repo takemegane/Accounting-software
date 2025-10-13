@@ -35,7 +35,7 @@ export function TrialBalanceReport() {
   const defaultPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const [period, setPeriod] = useState(defaultPeriod);
 
-  const query = useQuery<TrialBalanceResponse>({
+  const { data, isLoading, isError } = useQuery<TrialBalanceResponse>({
     queryKey: ["trial-balance-report", period],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -48,7 +48,7 @@ export function TrialBalanceReport() {
     },
   });
 
-  const totals = useMemo(() => query.data?.totals ?? { debit: 0, credit: 0 }, [query.data]);
+  const totals = useMemo(() => data?.totals ?? { debit: 0, credit: 0 }, [data]);
 
   return (
     <section
@@ -81,21 +81,6 @@ export function TrialBalanceReport() {
               }}
             />
           </label>
-          <button
-            onClick={() => query.refetch()}
-            disabled={query.isFetching}
-            style={{
-              padding: "0.55rem 1.1rem",
-              borderRadius: "0.65rem",
-              border: "1px solid #2563eb",
-              backgroundColor: query.isFetching ? "#9ca3af" : "#2563eb",
-              color: "white",
-              fontWeight: 600,
-              cursor: query.isFetching ? "not-allowed" : "pointer",
-            }}
-          >
-            {query.isFetching ? "更新中..." : "🔄 最新データに更新"}
-          </button>
           <a
             href={`/api/reports/trial-balance/pdf?period=${period}`}
             style={{
@@ -111,10 +96,10 @@ export function TrialBalanceReport() {
         </div>
       </div>
 
-      {query.isLoading && <p>集計中...</p>}
-      {query.isError && <p style={{ color: "#ef4444" }}>試算表の取得に失敗しました。</p>}
+      {isLoading && <p>集計中...</p>}
+      {isError && <p style={{ color: "#ef4444" }}>試算表の取得に失敗しました。</p>}
 
-      {query.data && (
+      {data && (
         <>
           <p style={{ margin: 0, fontWeight: 600 }}>{formatPeriodLabel(period)} 月次試算表</p>
           <div style={{ overflowX: "auto" }}>
@@ -135,7 +120,7 @@ export function TrialBalanceReport() {
                 </tr>
               </thead>
               <tbody>
-                {query.data.rows.map((row) => (
+                {data.rows.map((row) => (
                   <tr key={row.accountId} style={{ borderTop: "1px solid #e2e8f0" }}>
                     <td style={{ padding: "0.75rem", textAlign: "left" }}>
                       <span style={{ color: "#475569", fontSize: "0.85rem", marginRight: "0.35rem" }}>{row.code}</span>

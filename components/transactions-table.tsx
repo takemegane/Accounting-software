@@ -44,7 +44,7 @@ export function TransactionsTable() {
   const [actionError, setActionError] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { editingEntry, setEditingEntry, cancelEditing } = useJournalEntryEditor();
-  const query = useQuery<JournalEntry[]>({
+  const { data, isLoading, isError } = useQuery<JournalEntry[]>({
     queryKey: ["journal-entries"],
     queryFn: async () => {
       const response = await fetch("/api/journal-entries");
@@ -54,8 +54,6 @@ export function TransactionsTable() {
       return response.json();
     },
   });
-
-  const { data, isLoading, isError } = query;
 
   const filtered = useMemo(() => {
     if (!data) return [];
@@ -233,21 +231,6 @@ export function TransactionsTable() {
             最新20件の仕訳を表示しています。
           </p>
         </div>
-        <button
-          onClick={() => query.refetch()}
-          disabled={query.isFetching}
-          style={{
-            padding: "0.55rem 1.1rem",
-            borderRadius: "0.65rem",
-            border: "1px solid #2563eb",
-            backgroundColor: query.isFetching ? "#9ca3af" : "#2563eb",
-            color: "white",
-            fontWeight: 600,
-            cursor: query.isFetching ? "not-allowed" : "pointer",
-          }}
-        >
-          {query.isFetching ? "更新中..." : "🔄 最新データに更新"}
-        </button>
       </div>
 
       <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "flex-end" }}>
