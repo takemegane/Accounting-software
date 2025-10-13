@@ -21,15 +21,19 @@ const currency = (value: number) => `${value.toLocaleString()} 円`;
 
 export function DashboardKPI() {
   const { businessId } = useBusinessContext();
+  console.log('[DEBUG] DashboardKPI render - businessId:', businessId);
 
   const { data, isLoading, isError } = useQuery<DashboardSummary>({
     queryKey: ["dashboard-summary", businessId],
     queryFn: async () => {
+      console.log('[DEBUG] DashboardKPI fetching - businessId in query:', businessId);
       const response = await fetch("/api/dashboard/summary");
       if (!response.ok) {
         throw new Error("サマリーの取得に失敗しました");
       }
-      return response.json();
+      const json = await response.json();
+      console.log('[DEBUG] DashboardKPI response:', json);
+      return json;
     },
     enabled: !!businessId,
   });

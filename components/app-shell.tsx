@@ -50,24 +50,30 @@ export function AppShell({ title, description, actions, children }: AppShellProp
 
   const switchBusinessMutation = useMutation({
     mutationFn: async (businessId: string) => {
+      console.log('[DEBUG] AppShell - Switching business from:', activeBusiness?.id, 'to:', businessId);
       const response = await fetch("/api/business", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ activeBusinessId: businessId }),
       });
       const data = await response.json();
+      console.log('[DEBUG] AppShell - Business switch API response:', data);
       if (!response.ok) {
         throw new Error(data.message ?? "事業の切り替えに失敗しました");
       }
       return data;
     },
     onSuccess: async () => {
+      console.log('[DEBUG] AppShell - Business switch success, clearing caches...');
       // Service Workerのキャッシュを全て削除
       if ('caches' in window) {
         const cacheNames = await caches.keys();
+        console.log('[DEBUG] AppShell - Cache names to delete:', cacheNames);
         await Promise.all(cacheNames.map(name => caches.delete(name)));
+        console.log('[DEBUG] AppShell - All caches deleted');
       }
       // ページ全体をリロードして確実に切り替える
+      console.log('[DEBUG] AppShell - Reloading page...');
       window.location.reload();
     },
   });

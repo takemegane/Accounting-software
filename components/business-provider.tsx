@@ -24,14 +24,19 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const { data, isLoading } = useQuery<BusinessResponse>({
     queryKey: ["business"],
     queryFn: async () => {
+      console.log('[DEBUG] BusinessProvider fetching business info');
       const response = await fetch("/api/business");
       if (!response.ok) {
         throw new Error("事業情報の取得に失敗しました");
       }
-      return response.json();
+      const json = await response.json();
+      console.log('[DEBUG] BusinessProvider response:', json);
+      return json;
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
+
+  console.log('[DEBUG] BusinessProvider render - businessId:', data?.activeBusiness?.id, 'isLoading:', isLoading);
 
   return (
     <BusinessContext.Provider
