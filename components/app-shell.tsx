@@ -65,6 +65,12 @@ export function AppShell({ title, description, actions, children }: AppShellProp
     },
     onSuccess: async () => {
       console.log('[DEBUG] AppShell - Business switch success, clearing caches...');
+
+      // React Queryのキャッシュを全て削除
+      console.log('[DEBUG] AppShell - Clearing React Query cache...');
+      queryClient.clear();
+      console.log('[DEBUG] AppShell - React Query cache cleared');
+
       // Service Workerのキャッシュを全て削除
       if ('caches' in window) {
         const cacheNames = await caches.keys();
