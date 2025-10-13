@@ -53,6 +53,8 @@ export function IncomeStatementReport() {
   });
 
   const rows = data?.rows ?? [];
+  const totals = data?.totals;
+  const totalsYearToDate = data?.yearToDate;
 
   // 勘定科目コードの範囲で分類
   // 401-499: 売上高
@@ -364,8 +366,8 @@ export function IncomeStatementReport() {
             <tfoot>
               <tr style={{ borderTop: "2px solid #111827", fontWeight: 700, background: "#f1f5f9" }}>
                 <td style={{ padding: "0.75rem", textAlign: "left" }}>当期純利益</td>
-                <td style={{ padding: "0.75rem" }}>{formatCurrency(query.data.totals.netIncome)}</td>
-                <td style={{ padding: "0.75rem" }}>{formatCurrency(query.data.yearToDate.netIncome)}</td>
+                <td style={{ padding: "0.75rem" }}>{formatCurrency(totals?.netIncome ?? 0)}</td>
+                <td style={{ padding: "0.75rem" }}>{formatCurrency(totalsYearToDate?.netIncome ?? 0)}</td>
               </tr>
             </tfoot>
           </table>
