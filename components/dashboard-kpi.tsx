@@ -1,44 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useBusinessContext } from "./business-provider";
-
-type DashboardSummary = {
-  period: string;
-  revenue: number;
-  expense: number;
-  cash: number;
-  netIncome: number;
-  recentEntriesCount: number;
-  periods: {
-    month: string;
-    revenue: number;
-    expense: number;
-  }[];
-};
+import { useDashboardSummary } from "@/components/use-dashboard-summary";
 
 const currency = (value: number) => `${value.toLocaleString()} 円`;
 
 export function DashboardKPI() {
-  const { businessId } = useBusinessContext();
-  console.log('[DEBUG] DashboardKPI render - businessId:', businessId);
-
-  const { data, isLoading, isError } = useQuery<DashboardSummary>({
-    queryKey: ["dashboard-summary", businessId],
-    queryFn: async () => {
-      console.log('[DEBUG] DashboardKPI fetching - businessId in query:', businessId);
-      const response = await fetch("/api/dashboard/summary");
-      if (!response.ok) {
-        throw new Error("サマリーの取得に失敗しました");
-      }
-      const json = await response.json();
-      console.log('[DEBUG] DashboardKPI response:', json);
-      return json;
-    },
-    staleTime: 0,
-    refetchOnMount: true,
-    enabled: !!businessId,
-  });
+  const { data, isLoading, isError } = useDashboardSummary();
 
   if (isLoading) {
     return <p>ダッシュボードサマリーを読み込み中...</p>;

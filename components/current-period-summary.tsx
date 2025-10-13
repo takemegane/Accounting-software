@@ -1,33 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useBusinessContext } from "./business-provider";
-
-type TrialBalanceResponse = {
-  period: string;
-  totals: {
-    debit: number;
-    credit: number;
-  };
-  netIncome: number;
-};
-
-async function fetchTrialBalance(): Promise<TrialBalanceResponse> {
-  const response = await fetch("/api/trial-balance");
-  if (!response.ok) {
-    throw new Error("試算表の読み込みに失敗しました");
-  }
-  return response.json();
-}
+import { useDashboardSummary } from "@/components/use-dashboard-summary";
 
 export function CurrentPeriodSummary() {
-  const { businessId } = useBusinessContext();
-
-  const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["trial-balance", businessId],
-    queryFn: fetchTrialBalance,
-    enabled: !!businessId,
-  });
+  const { data, isLoading, isError, error } = useDashboardSummary();
 
   if (isLoading) {
     return <p>読み込み中...</p>;

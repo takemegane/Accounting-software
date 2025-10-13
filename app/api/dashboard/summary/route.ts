@@ -61,6 +61,22 @@ export async function GET() {
 
   const netIncome = revenue - expense;
 
+  const aggregated = await prisma.journalEntryLine.aggregate({
+    _sum: {
+      debit: true,
+      credit: true,
+    },
+    where: {
+      journalEntry: {
+        businessId: business.id,
+        entryDate: {
+          gte: startOfMonth,
+          lte: endOfMonth,
+        },
+      },
+    },
+  });
+
   // simple history for last 6 months
   const periods: PeriodTotals[] = [];
   for (let i = 5; i >= 0; i--) {
@@ -131,6 +147,10 @@ export async function GET() {
       netIncome,
       recentEntriesCount,
       periods,
+      totals: {
+        debit: aggregated._sum.debit ?? 0,
+        credit: aggregated._sum.credit ?? 0,
+      },
     },
     {
       headers: {
