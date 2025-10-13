@@ -96,6 +96,7 @@ export function ImportedTransactions() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 
@@ -114,6 +115,7 @@ export function ImportedTransactions() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 

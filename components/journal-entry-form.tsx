@@ -326,6 +326,11 @@ export function JournalEntryForm() {
             setTaxPreview([]);
             cancelEditing();
             setEntryDate(getToday());
+            queryClient.invalidateQueries({ queryKey: ["journal-entries"] });
+            queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
+            queryClient.invalidateQueries({ queryKey: ["general-ledger"] });
+            queryClient.invalidateQueries({ queryKey: ["journal-report"] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
             // 3秒後にメッセージを消す
             setTimeout(() => setMessage(null), 3000);
           },
@@ -362,6 +367,11 @@ export function JournalEntryForm() {
       {
         onSuccess: () => {
           setMessage("仕訳を登録しました");
+          queryClient.invalidateQueries({ queryKey: ["journal-entries"] });
+          queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
+          queryClient.invalidateQueries({ queryKey: ["general-ledger"] });
+          queryClient.invalidateQueries({ queryKey: ["journal-report"] });
+          queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
           // 3秒後にメッセージを消す
           setTimeout(() => setMessage(null), 3000);
         },

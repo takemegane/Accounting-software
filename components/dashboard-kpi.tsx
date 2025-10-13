@@ -35,6 +35,8 @@ export function DashboardKPI() {
       console.log('[DEBUG] DashboardKPI response:', json);
       return json;
     },
+    staleTime: 0,
+    refetchOnMount: true,
     enabled: !!businessId,
   });
 

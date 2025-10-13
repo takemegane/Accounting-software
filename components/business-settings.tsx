@@ -93,6 +93,7 @@ export function BusinessSettings() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 
@@ -118,6 +119,7 @@ export function BusinessSettings() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 
@@ -144,6 +146,7 @@ export function BusinessSettings() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
     onError: (error: any) => {
       if (error.message?.includes("再読み込み")) {

@@ -173,6 +173,7 @@ export function TransactionsTable() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["general-ledger"] });
       queryClient.invalidateQueries({ queryKey: ["journal-report"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
     onError: (error) => {
       setActionError(error.message || "仕訳の削除に失敗しました");
