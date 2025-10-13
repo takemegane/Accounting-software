@@ -1,5 +1,18 @@
 # 変更履歴
 
+## 2025-10-12 - ダッシュボードデータ整合性の向上
+
+### 🔧 改善
+
+- `/api/dashboard/summary` に `force-dynamic` / `no-store` を設定し、本番環境でも常に最新集計を返すように変更しました。（`app/api/dashboard/summary/route.ts`）
+- 同 API で当月の借方・貸方合計を返すよう拡張し、試算表サマリーと KPI が同じデータソースを見るようにしました。（`app/api/dashboard/summary/route.ts`）
+- ダッシュボードの KPI と試算表サマリーが共通フック経由で同一クエリを参照するようリファクタリングしました。（`components/use-dashboard-summary.tsx`, `components/dashboard-kpi.tsx`, `components/current-period-summary.tsx`）
+
+### ✅ 検証結果
+- `npm run lint`
+
+**作業実施日:** 2025年10月12日
+
 ## 2025-10-11 - 事業削除・復元機能の実装
 
 ### ✨ 新機能
