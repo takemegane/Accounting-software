@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getBusinessContext } from "@/lib/business-context";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
+
 type PeriodTotals = {
   month: string;
   revenue: number;
@@ -118,13 +122,20 @@ export async function GET() {
   });
   console.log('[DEBUG] Recent entries count:', recentEntriesCount);
 
-  return NextResponse.json({
-    period: `${now.getFullYear()}年${now.getMonth() + 1}月`,
-    revenue,
-    expense,
-    cash,
-    netIncome,
-    recentEntriesCount,
-    periods,
-  });
+  return NextResponse.json(
+    {
+      period: `${now.getFullYear()}年${now.getMonth() + 1}月`,
+      revenue,
+      expense,
+      cash,
+      netIncome,
+      recentEntriesCount,
+      periods,
+    },
+    {
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+      },
+    }
+  );
 }
