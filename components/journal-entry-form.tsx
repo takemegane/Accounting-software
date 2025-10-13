@@ -330,7 +330,7 @@ export function JournalEntryForm() {
             queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
             queryClient.invalidateQueries({ queryKey: ["general-ledger"] });
             queryClient.invalidateQueries({ queryKey: ["journal-report"] });
-            queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
             // 3秒後にメッセージを消す
             setTimeout(() => setMessage(null), 3000);
           },
@@ -371,7 +371,7 @@ export function JournalEntryForm() {
           queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
           queryClient.invalidateQueries({ queryKey: ["general-ledger"] });
           queryClient.invalidateQueries({ queryKey: ["journal-report"] });
-          queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+          queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
           // 3秒後にメッセージを消す
           setTimeout(() => setMessage(null), 3000);
         },

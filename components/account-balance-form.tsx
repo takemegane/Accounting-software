@@ -69,7 +69,7 @@ export function AccountBalanceForm() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["account-balances"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
     },
   });
 

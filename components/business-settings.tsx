@@ -93,7 +93,7 @@ export function BusinessSettings() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
     },
   });
 
@@ -119,7 +119,7 @@ export function BusinessSettings() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
     },
   });
 
@@ -146,7 +146,7 @@ export function BusinessSettings() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
     },
     onError: (error: any) => {
       if (error.message?.includes("再読み込み")) {

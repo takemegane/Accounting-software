@@ -133,7 +133,7 @@ export function AccountManager() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
     },
     onError: (err: unknown) => {
       setError(err instanceof Error ? err.message : "勘定科目の登録に失敗しました");
@@ -171,7 +171,7 @@ export function AccountManager() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
     },
     onError: (error) => {
       setEditError(error.message || "勘定科目の更新に失敗しました");
@@ -207,7 +207,7 @@ export function AccountManager() {
       queryClient.invalidateQueries({ queryKey: ["trial-balance"] });
       queryClient.invalidateQueries({ queryKey: ["trial-balance-report"] });
       queryClient.invalidateQueries({ queryKey: ["income-statement-report"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"], refetchType: "active" });
     },
     onError: (error) => {
       setTableError(error.message || "勘定科目の削除に失敗しました");
