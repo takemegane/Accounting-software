@@ -15,6 +15,7 @@ export async function GET() {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+  console.log('[DEBUG] Date range - now:', now.toISOString(), 'start:', startOfMonth.toISOString(), 'end:', endOfMonth.toISOString());
 
   const lines = await prisma.journalEntryLine.findMany({
     where: {
@@ -96,6 +97,15 @@ export async function GET() {
       expense: periodExpense,
     });
   }
+
+  // まず全ての仕訳を取得してログ出力
+  const allEntries = await prisma.journalEntry.findMany({
+    where: { businessId: business.id },
+    select: { id: true, entryDate: true },
+    orderBy: { entryDate: 'desc' },
+    take: 5,
+  });
+  console.log('[DEBUG] Recent 5 entries:', allEntries.map(e => ({ id: e.id, date: e.entryDate.toISOString() })));
 
   const recentEntriesCount = await prisma.journalEntry.count({
     where: {
